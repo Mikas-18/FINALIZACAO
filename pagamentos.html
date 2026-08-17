@@ -1,0 +1,974 @@
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Checkout Seguro - Finalizar Compra</title>
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+                font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            }
+            body {
+                background-color: #f4f6f8;
+                color: #333;
+                padding: 30px 5%;
+            }
+
+            .header-checkout {
+                text-align: center;
+                margin-bottom: 30px;
+            }
+            .header-checkout h1 {
+                color: #27ae60;
+                font-size: 1.8rem;
+            }
+
+            .checkout-container {
+                max-width: 1100px;
+                margin: 0 auto;
+                display: grid;
+                grid-template-columns: 1.5fr 1fr;
+                gap: 30px;
+            }
+
+            .painel {
+                background: white;
+                padding: 30px;
+                border-radius: 8px;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+                margin-bottom: 20px;
+            }
+            .painel-titulo {
+                font-size: 1.2rem;
+                font-weight: bold;
+                margin-bottom: 20px;
+                border-bottom: 1px solid #eee;
+                padding-bottom: 10px;
+                color: #795130;
+            }
+
+            /* Formulários */
+            .campo-grupo {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 15px;
+                margin-bottom: 15px;
+            }
+            .campo {
+                display: flex;
+                flex-direction: column;
+                margin-bottom: 15px;
+            }
+            .campo label {
+                font-size: 0.9rem;
+                font-weight: 600;
+                margin-bottom: 5px;
+                color: #555;
+            }
+            .campo input,
+            .campo select {
+                padding: 12px;
+                border: 1px solid #ccc;
+                border-radius: 4px;
+                font-size: 1rem;
+            }
+            .campo input:focus,
+            .campo select:focus {
+                border-color: #e65c00;
+                outline: none;
+            }
+
+            /* Opções de Pagamento */
+            .opcoes-pagamento {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 15px;
+            }
+            .opcao-card {
+                border: 2px solid #ccc;
+                border-radius: 8px;
+                padding: 15px;
+                text-align: center;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+            }
+            .opcao-card input[type="radio"] {
+                display: none;
+            }
+            .opcao-card.selecionado {
+                border-color: #27ae60;
+                background-color: #f0fdf4;
+            }
+            .opcao-card .icone {
+                font-size: 1.8rem;
+            }
+            .opcao-card .titulo {
+                font-weight: bold;
+                font-size: 1rem;
+            }
+            .opcao-card .badge {
+                background: #27ae60;
+                color: white;
+                font-size: 0.75rem;
+                padding: 2px 8px;
+                border-radius: 10px;
+                font-weight: 600;
+            }
+
+            /* Resumo do Pedido */
+            .resumo-item {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 15px;
+                font-size: 1rem;
+            }
+            .total-final {
+                display: flex;
+                justify-content: space-between;
+                font-size: 1.4rem;
+                font-weight: bold;
+                border-top: 2px solid #eee;
+                padding-top: 15px;
+                margin-top: 15px;
+            }
+
+            .btn-concluir {
+                display: block;
+                width: 100%;
+                background: #27ae60;
+                color: white;
+                border: none;
+                padding: 18px;
+                font-size: 1.2rem;
+                font-weight: bold;
+                border-radius: 6px;
+                cursor: pointer;
+                text-transform: uppercase;
+                margin-top: 20px;
+                transition: background 0.2s;
+            }
+            .btn-concluir:hover {
+                background: #219653;
+            }
+
+            .voltar-loja {
+                display: inline-block;
+                margin-top: 15px;
+                color: #666;
+                text-decoration: underline;
+                cursor: pointer;
+            }
+
+            /* Modais */
+            .modal-overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.8);
+                z-index: 999;
+                align-items: center;
+                justify-content: center;
+                padding: 20px;
+            }
+            .modal-content {
+                background: white;
+                padding: 30px;
+                border-radius: 12px;
+                max-width: 450px;
+                width: 100%;
+                text-align: center;
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            }
+
+            /* ASSISTENTE IA (CHAT FLUTUANTE) */
+            .ai-widget-button {
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                background: #e65c00;
+                color: white;
+                width: 60px;
+                height: 60px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.8rem;
+                cursor: pointer;
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+                z-index: 1000;
+                transition: transform 0.2s;
+            }
+            .ai-widget-button:hover {
+                transform: scale(1.08);
+            }
+
+            .ai-chat-box {
+                position: fixed;
+                bottom: 90px;
+                right: 20px;
+                width: 340px;
+                height: 450px;
+                background: white;
+                border-radius: 12px;
+                box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+                display: none;
+                flex-direction: column;
+                z-index: 1000;
+                overflow: hidden;
+                border: 1px solid #eee;
+            }
+            .ai-chat-header {
+                background: #e65c00;
+                color: white;
+                padding: 12px 15px;
+                font-weight: bold;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            .ai-chat-messages {
+                flex: 1;
+                padding: 15px;
+                overflow-y: auto;
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                background: #fafafa;
+                font-size: 0.9rem;
+            }
+            .msg {
+                max-width: 80%;
+                padding: 10px 12px;
+                border-radius: 10px;
+                line-height: 1.3;
+            }
+            .msg-bot {
+                background: #e2e8f0;
+                color: #333;
+                align-self: flex-start;
+                border-bottom-left-radius: 2px;
+            }
+            .msg-user {
+                background: #27ae60;
+                color: white;
+                align-self: flex-end;
+                border-bottom-right-radius: 2px;
+            }
+            .ai-quick-btn {
+                background: #fff;
+                border: 1px solid #e65c00;
+                color: #e65c00;
+                padding: 5px 10px;
+                border-radius: 15px;
+                font-size: 0.75rem;
+                cursor: pointer;
+                margin-top: 4px;
+                display: inline-block;
+            }
+            .ai-chat-input {
+                display: flex;
+                border-top: 1px solid #eee;
+            }
+            .ai-chat-input input {
+                flex: 1;
+                border: none;
+                padding: 12px;
+                outline: none;
+            }
+            .ai-chat-input button {
+                background: #e65c00;
+                color: white;
+                border: none;
+                padding: 0 15px;
+                cursor: pointer;
+                font-weight: bold;
+            }
+
+            @media (max-width: 768px) {
+                .checkout-container {
+                    grid-template-columns: 1fr;
+                }
+                .campo-grupo,
+                .opcoes-pagamento {
+                    grid-template-columns: 1fr;
+                }
+                .ai-chat-box {
+                    width: 90%;
+                    right: 5%;
+                    bottom: 80px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="header-checkout">
+            <h1>🔒 Ambiente de Pagamento Seguro</h1>
+            <p>Sua compra está protegida com criptografia de ponta a ponta.</p>
+        </div>
+
+        <div class="checkout-container">
+            <div>
+                <form id="formCheckout" onsubmit="processarPagamento(event)">
+                    <!-- 1. DADOS PESSOAIS -->
+                    <div class="painel">
+                        <div class="painel-titulo">1. Dados Pessoais</div>
+                        <div class="campo">
+                            <label for="nome">Nome Completo</label>
+                            <input
+                                type="text"
+                                id="nome"
+                                required
+                                placeholder="Digite seu nome"
+                            />
+                        </div>
+                        <div class="campo-grupo">
+                            <div class="campo">
+                                <label for="email">E-mail</label>
+                                <input
+                                    type="email"
+                                    id="email"
+                                    required
+                                    placeholder="seu@email.com"
+                                />
+                            </div>
+                            <div class="campo">
+                                <label for="whatsapp">WhatsApp / Celular</label>
+                                <input
+                                    type="tel"
+                                    id="whatsapp"
+                                    required
+                                    placeholder="(00) 99999-9999"
+                                    oninput="mascaraTelefone(this)"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. ENDEREÇO DE ENTREGA -->
+                    <div class="painel">
+                        <div class="painel-titulo">2. Endereço de Entrega</div>
+                        <div class="campo-grupo">
+                            <div class="campo">
+                                <label for="cep">CEP</label>
+                                <input
+                                    type="text"
+                                    id="cep"
+                                    required
+                                    placeholder="00000-000"
+                                    maxlength="9"
+                                    oninput="mascaraCEP(this)"
+                                />
+                            </div>
+                            <div class="campo">
+                                <label for="rua">Rua/Avenida</label>
+                                <input
+                                    type="text"
+                                    id="rua"
+                                    required
+                                    placeholder="Nome da rua"
+                                />
+                            </div>
+                        </div>
+                        <div class="campo-grupo">
+                            <div class="campo">
+                                <label for="numero">Número</label>
+                                <input
+                                    type="text"
+                                    id="numero"
+                                    required
+                                    placeholder="123"
+                                />
+                            </div>
+                            <div class="campo">
+                                <label for="bairro">Bairro</label>
+                                <input
+                                    type="text"
+                                    id="bairro"
+                                    required
+                                    placeholder="Nome do bairro"
+                                />
+                            </div>
+                        </div>
+                        <div class="campo">
+                            <label for="complemento">Complemento (Opcional)</label>
+                            <input
+                                type="text"
+                                id="complemento"
+                                placeholder="Ex: Ap 202, Bloco B e etc."
+                            />
+                        </div>
+                    </div>
+
+                    <!-- 3. FORMA DE PAGAMENTO -->
+                    <div class="painel">
+                        <div class="painel-titulo">3. Forma de Pagamento</div>
+                        <div class="opcoes-pagamento">
+                            <label
+                                class="opcao-card selecionado"
+                                id="card-opt-pix"
+                                onclick="selecionarMetodo('pix')"
+                            >
+                                <input
+                                    type="radio"
+                                    name="metodoPagamento"
+                                    value="pix"
+                                    checked
+                                />
+                                <span class="icone">📱</span>
+                                <span class="titulo">Pix</span>
+                                <span class="badge">5% OFF</span>
+                            </label>
+
+                            <label
+                                class="opcao-card"
+                                id="card-opt-cartao"
+                                onclick="selecionarMetodo('cartao')"
+                            >
+                                <input
+                                    type="radio"
+                                    name="metodoPagamento"
+                                    value="cartao"
+                                />
+                                <span class="icone">💳</span>
+                                <span class="titulo">Cartão de Crédito</span>
+                            </label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div>
+                <div class="painel">
+                    <div class="painel-titulo">Resumo do Pedido</div>
+
+                    <div class="resumo-item">
+                        <span id="resumo-nome-produto">Carregando...</span>
+                        <strong><span id="resumo-qtd">1</span></strong>
+                    </div>
+
+
+                    </div>
+
+                    <div class="total-final">
+                        <span>Total a Pagar:</span>
+                        <span style="color: #27ae60"
+                            >R$ <span id="resumo-total">0.00</span></span
+                        >
+                    </div>
+
+                    <button
+                        type="submit"
+                        form="formCheckout"
+                        class="btn-concluir"
+                    >
+                        Finalizar e Pagar
+                    </button>
+
+                    <center>
+                        <a href="index.html" class="voltar-loja"
+                            >← Voltar e alterar o carrinho</a
+                        >
+                    </center>
+                </div>
+            </div>
+        </div>
+
+        <!-- WIDGET ASSISTENTE IA -->
+        <div class="ai-widget-button" onclick="toggleChat()">🤖</div>
+
+        <div class="ai-chat-box" id="aiChatBox">
+            <div class="ai-chat-header">
+                <span>🤖 Assistente </span>
+                <span style="cursor: pointer" onclick="toggleChat()">✕</span>
+            </div>
+            <div class="ai-chat-messages" id="chatMessages">
+                <div class="msg msg-bot">
+                    Olá! Sou seu assistente virtual. Dúvida com o pedido ou pagamento?
+                </div>
+                <div>
+                    <button class="ai-quick-btn" onclick="perguntarQuick('Como funciona o Pix?')">Pix tem desconto?</button>
+                    <button class="ai-quick-btn" onclick="perguntarQuick('Qual o prazo de entrega?')">Entrega</button>
+                    <button class="ai-quick-btn" onclick="perguntarQuick('É seguro comprar?')">Segurança</button>
+                </div>
+            </div>
+            <div class="ai-chat-input">
+                <input
+
+                    id="chatInput"
+
+                    onkeypress="tratarEnterChat(event)"
+                />
+
+            </div>
+        </div>
+
+        <!-- MODAL PIX -->
+        <div id="telaPix" class="modal-overlay">
+            <div class="modal-content">
+                <span style="font-size: 3rem">📱</span>
+                <h2 style="color: #32bcad; margin: 15px 0 10px 0">
+                    Quase lá! Faça o Pix
+                </h2>
+                <p style="color: #666; font-size: 0.95rem; margin-bottom: 20px">
+                    Para garantir seu pedido, faça o pagamento no valor de
+                    <strong style="color: #27ae60"
+                        >R$ <span id="pix-valor-total">0.00</span></strong
+                    >
+                </p>
+
+                <div
+                    style="
+                        background: #f4f6f8;
+                        padding: 15px;
+                        border-radius: 6px;
+                        border: 1px dashed #ccc;
+                        margin-bottom: 15px;
+                    "
+                >
+                    <span
+                        style="
+                            font-size: 0.8rem;
+                            color: #777;
+                            display: block;
+                            margin-bottom: 5px;
+                            font-weight: bold;
+                            text-transform: uppercase;
+                        "
+                        >Chave Pix (Celular):</span
+                    >
+                    <strong
+                        id="minhaChavePix"
+                        style="font-size: 1.1rem; color: #333"
+                        >46999999999</strong
+                    >
+                </div>
+
+                <button
+                    onclick="copiarPix()"
+                    style="
+                        width: 100%;
+                        background: #32bcad;
+                        color: white;
+                        border: none;
+                        padding: 12px;
+                        font-weight: bold;
+                        cursor: pointer;
+                        border-radius: 6px;
+                        margin-bottom: 25px;
+                    "
+                >
+                    📋 Copiar Chave Pix
+                </button>
+
+                <p style="font-size: 0.85rem; color: #555; margin-bottom: 10px">
+                    ⚠️ Após pagar, clique abaixo para enviar o comprovante:
+                </p>
+                <button
+                    onclick="enviarComprovanteWhats()"
+                    style="
+                        width: 100%;
+                        background: #27ae60;
+                        color: white;
+                        border: none;
+                        padding: 15px;
+                        font-size: 1rem;
+                        font-weight: bold;
+                        cursor: pointer;
+                        border-radius: 6px;
+                        text-transform: uppercase;
+                    "
+                >
+                    ✅ Já paguei, enviar comprovante
+                </button>
+            </div>
+        </div>
+
+        <!-- MODAL CARTÃO DE CRÉDITO -->
+        <div id="telaCartao" class="modal-overlay">
+            <div
+                class="modal-content"
+                style="text-align: left; max-width: 480px"
+            >
+                <center>
+                    <span style="font-size: 3rem">💳</span>
+                    <h2 style="color: #e65c00; margin: 10px 0 5px 0">
+                        Dados do Cartão
+                    </h2>
+                    <p
+                        style="
+                            color: #666;
+                            font-size: 0.9rem;
+                            margin-bottom: 20px;
+                        "
+                    >
+                        Valor a ser cobrado:
+                        <strong style="color: #27ae60"
+                            >R$
+                            <span id="cartao-valor-total">0.00</span></strong
+                        >
+                    </p>
+                </center>
+
+                <form onsubmit="finalizarCartao(event)">
+                    <div class="campo">
+                        <label for="card-number">Número do Cartão</label>
+                        <input
+                            type="text"
+                            id="card-number"
+                            required
+                            placeholder="0000 0000 0000 0000"
+                            maxlength="19"
+                            oninput="mascaraCartao(this)"
+                        />
+                    </div>
+
+                    <div class="campo">
+                        <label for="card-name"
+                            >Nome do Titular (Como no cartão)</label
+                        >
+                        <input
+                            type="text"
+                            id="card-name"
+                            required
+                            placeholder="JOAO M SILVA"
+                            style="text-transform: uppercase"
+                        />
+                    </div>
+
+                    <div class="campo-grupo">
+                        <div class="campo">
+                            <label for="card-expiry">Validade</label>
+                            <input
+                                type="text"
+                                id="card-expiry"
+                                required
+                                placeholder="MM/AA"
+                                maxlength="5"
+                                oninput="mascaraValidade(this)"
+                            />
+                        </div>
+                        <div class="campo">
+                            <label for="card-cvv">CVV</label>
+                            <input
+                                type="password"
+                                id="card-cvv"
+                                required
+                                placeholder="123"
+                                maxlength="4"
+                            />
+                        </div>
+                    </div>
+
+                    <div class="campo">
+                        <label for="card-installments"
+                            >Opção de Parcelamento</label
+                        >
+                        <select id="card-installments" required>
+                            <option value="1x à vista Sem Juros">
+                                1x à vista Sem Juros
+                            </option>
+                            <option value="2x Sem Juros">2x Sem Juros</option>
+                            <option value="3x Sem Juros">3x Sem Juros</option>
+                        </select>
+                    </div>
+
+                    <button
+                        type="submit"
+                        style="
+                            width: 100%;
+                            background: #27ae60;
+                            color: white;
+                            border: none;
+                            padding: 16px;
+                            font-size: 1.1rem;
+                            font-weight: bold;
+                            cursor: pointer;
+                            border-radius: 6px;
+                            text-transform: uppercase;
+                            margin-top: 15px;
+                        "
+                    >
+                        🔒 Confirmar Pagamento
+                    </button>
+                </form>
+            </div>
+        </div>
+
+      <script>
+    let linkWhatsappGlobal = "";
+    let textoMensagemBase = "";
+    let precoBaseUnitario = 0;
+    let metodoAtual = "pix";
+
+    window.onload = function () {
+        // 1. Lê os dados vindos do carrinho
+        let nome = localStorage.getItem("nomeProduto");
+        let qtd = localStorage.getItem("qtdProduto");
+        let totalSalvo = localStorage.getItem("totalPagar");
+
+        // 2. Correção caso esteja sem produto ou produto de teste
+        if (!nome || nome.toLowerCase().includes("teste") || nome.toLowerCase().includes("pruduto")) {
+            nome = "Pão Brioche";
+            localStorage.setItem("nomeProduto", nome);
+        }
+
+        if (!qtd) {
+            qtd = "1";
+            localStorage.setItem("qtdProduto", qtd);
+        }
+
+        // 3. Salva o preço base sem desconto na variável global
+        if (totalSalvo) {
+            precoBaseUnitario = parseFloat(totalSalvo.replace(",", "."));
+        }
+
+        // 4. Atualiza os textos fixos de resumo na tela
+        const elNome = document.getElementById("resumo-nome-produto");
+        const elQtd = document.getElementById("resumo-qtd");
+
+        if (elNome) elNome.innerText = nome;
+        if (elQtd) elQtd.innerText = qtd.toString().replace(/x/g, '') + "x";
+
+        // 5. Carrega o método inicial selecionado (isso vai atualizar o preço total correto)
+        const metodoInicial = localStorage.getItem("metodoPagamento") || "pix";
+        selecionarMetodo(metodoInicial);
+    };
+
+    // FUNÇÃO QUE PERMITE CLICAR E SELECIONAR PIX OU CARTÃO
+    function selecionarMetodo(metodo) {
+        metodoAtual = metodo;
+        localStorage.setItem("metodoPagamento", metodo);
+
+        const cardPix = document.getElementById("card-opt-pix");
+        const cardCartao = document.getElementById("card-opt-cartao");
+
+        const radioPix = cardPix ? cardPix.querySelector('input[type="radio"]') : null;
+        const radioCartao = cardCartao ? cardCartao.querySelector('input[type="radio"]') : null;
+
+        if (metodo === "pix") {
+            if (cardPix) cardPix.classList.add("selecionado");
+            if (cardCartao) cardCartao.classList.remove("selecionado");
+            if (radioPix) radioPix.checked = true;
+            if (radioCartao) radioCartao.checked = false;
+        } else {
+            if (cardCartao) cardCartao.classList.add("selecionado");
+            if (cardPix) cardPix.classList.remove("selecionado");
+            if (radioCartao) radioCartao.checked = true;
+            if (radioPix) radioPix.checked = false;
+        }
+
+        // Atualiza tanto os valores do total quanto a legenda do método
+        atualizarValores();
+    }
+
+    function atualizarValores() {
+        // Garantia de pegar a opção atual selecionada
+        const radioSelecionado = document.querySelector('input[name="metodoPagamento"]:checked');
+        if (radioSelecionado) {
+            metodoAtual = radioSelecionado.value;
+        }
+
+        let totalFinal = precoBaseUnitario;
+
+        // Se for Pix, aplica os 5% de desconto
+        if (metodoAtual === "pix") {
+            totalFinal = precoBaseUnitario * 0.95;
+        }
+
+        const totalFormatado = totalFinal.toFixed(2);
+
+        // Atualiza o valor do total
+        const elTotal = document.getElementById("resumo-total");
+        if (elTotal) elTotal.innerText = totalFormatado;
+
+        // Se você tiver um elemento de texto mostrando "Pix" ou "Cartão" no resumo
+        const elMetodoTexto = document.getElementById("resumo-metodo-texto");
+        if (elMetodoTexto) {
+            elMetodoTexto.innerText = metodoAtual === "pix" ? "Pix (5% OFF)" : "Cartão de Crédito";
+        }
+    }
+
+    function processarPagamento(event) {
+        event.preventDefault();
+
+        const nomeCliente = document.getElementById("nome")?.value || "";
+        const whatsCliente = document.getElementById("whatsapp")?.value || "";
+        const rua = document.getElementById("rua")?.value || "";
+        const numero = document.getElementById("numero")?.value || "";
+        const bairro = document.getElementById("bairro")?.value || "";
+        const cep = document.getElementById("cep")?.value || "";
+        const complemento = document.getElementById("complemento")?.value || "";
+
+        const produto = localStorage.getItem("nomeProduto") || "Pedido SaborGourmet";
+        const qtd = localStorage.getItem("qtdProduto") || "1";
+        const total = document.getElementById("resumo-total")?.innerText || "0.00";
+
+        const seuNumeroWhatsapp = "5546999999999"; // <-- COLOQUE SEU NÚMERO DO WHATSAPP AQUI
+        const textoComplemento = complemento ? ` (${complemento})` : "";
+
+        textoMensagemBase =
+            `*NOVO PEDIDO - PADARIA´S PB* 🍞\n\n` +
+            `*Cliente:* ${nomeCliente}\n` +
+            `*WhatsApp:* ${whatsCliente}\n\n` +
+            `*🛒 PEDIDO:* ${qtd}x ${produto}\n` +
+            `*Forma de Pagamento:* ${metodoAtual.toUpperCase()}\n` +
+            `*Total:* R$ ${total}\n\n` +
+            `*📍 ENDEREÇO:* ${rua}, Nº ${numero}${textoComplemento} - ${bairro} (CEP: ${cep})`;
+
+        if (metodoAtual === "pix") {
+            const elPixTotal = document.getElementById("pix-valor-total");
+            if (elPixTotal) elPixTotal.innerText = total;
+
+            const mensagemCompleta = encodeURIComponent(textoMensagemBase);
+            linkWhatsappGlobal = `https://api.whatsapp.com/send?phone=${5546920009308}&text=${mensagemCompleta}`;
+
+            const telaPix = document.getElementById("telaPix");
+            if (telaPix) telaPix.style.display = "flex";
+        } else {
+            const elCartaoTotal = document.getElementById("cartao-valor-total");
+            if (elCartaoTotal) elCartaoTotal.innerText = total;
+
+            const telaCartao = document.getElementById("telaCartao");
+            if (telaCartao) telaCartao.style.display = "flex";
+        }
+    }
+
+    function finalizarCartao(event) {
+        event.preventDefault();
+
+        const titular = document.getElementById("card-name")?.value || "";
+        const numeroCartao = document.getElementById("card-number")?.value || "";
+        const ultimosDigitos = numeroCartao.slice(-4) || "XXXX";
+        const parcelas = document.getElementById("card-installments")?.value || "1x";
+
+        const seuNumeroWhatsapp = "5546999999999"; // <-- COLOQUE SEU NÚMERO DO WHATSAPP AQUI
+
+        const mensagemComCartao =
+            textoMensagemBase +
+            `\n\n*💳 DETALHES DO CARTÃO:*` +
+            `\n*Titular:* ${titular}` +
+            `\n*Final do Cartão:* **** **** **** ${ultimosDigitos}` +
+            `\n*Opção:* ${parcelas}`;
+
+        const mensagemFormatada = encodeURIComponent(mensagemComCartao);
+        const linkCartaoWhats = `https://api.whatsapp.com/send?phone=${46920009308}&text=${mensagemFormatada}`;
+
+        alert("Pagamento processado! Enviando confirmação do pedido.");
+        localStorage.clear();
+        window.location.href = linkCartaoWhats;
+    }
+
+    function copiarPix() {
+        const chaveEl = document.getElementById("minhaChavePix");
+        if (chaveEl) {
+            navigator.clipboard.writeText(chaveEl.innerText);
+            alert("Chave Pix copiada!");
+        }
+    }
+
+    function enviarComprovanteWhats() {
+        localStorage.clear();
+        window.location.href = linkWhatsappGlobal;
+    }
+
+    /* MÁSCARAS */
+    function mascaraTelefone(input) {
+        let v = input.value.replace(/\D/g, "");
+        v = v.replace(/^(\d{2})(\d)/g, "($1) $2");
+        v = v.replace(/(\d)(\d{4})$/, "$1-$2");
+        input.value = v;
+    }
+
+    function mascaraCEP(input) {
+        let v = input.value.replace(/\D/g, "");
+        v = v.replace(/^(\d{5})(\d)/, "$1-$2");
+        input.value = v;
+    }
+
+    function mascaraCartao(input) {
+        let v = input.value.replace(/\D/g, "");
+        v = v.replace(/(\d{4})/g, "$1 ").trim();
+        input.value = v;
+    }
+
+    function mascaraValidade(input) {
+        let v = input.value.replace(/\D/g, "");
+        v = v.replace(/^(\d{2})(\d)/, "$1/$2");
+        input.value = v;
+    }
+
+    /* CHAT IA */
+    function toggleChat() {
+        const chat = document.getElementById("aiChatBox");
+        if (chat) chat.style.display = chat.style.display === "flex" ? "none" : "flex";
+    }
+
+    function tratarEnterChat(e) {
+        if (e.key === "Enter") enviarMensagemChat();
+    }
+
+    function perguntarQuick(texto) {
+        const input = document.getElementById("chatInput");
+        if (input) {
+            input.value = texto;
+            enviarMensagemChat();
+        }
+    }
+
+    function enviarMensagemChat() {
+        const input = document.getElementById("chatInput");
+        if (!input) return;
+
+        const msgText = input.value.trim();
+        if (!msgText) return;
+
+        const messagesDiv = document.getElementById("chatMessages");
+        if (!messagesDiv) return;
+
+        const userMsg = document.createElement("div");
+        userMsg.className = "msg msg-user";
+        userMsg.innerText = msgText;
+        messagesDiv.appendChild(userMsg);
+
+        input.value = "";
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+        setTimeout(() => {
+            const botMsg = document.createElement("div");
+            botMsg.className = "msg msg-bot";
+            botMsg.innerText = gerarRespostaIA(msgText);
+            messagesDiv.appendChild(botMsg);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }, 600);
+    }
+
+    function gerarRespostaIA(pergunta) {
+        const p = pergunta.toLowerCase();
+        const prod = localStorage.getItem("nomeProduto") || "seu pedido";
+
+        if (p.includes("pix") || p.includes("desconto")) {
+            return `Pagando via Pix você ganha 5% de desconto automático no total de ${prod}!`;
+        }
+        if (p.includes("entrega") || p.includes("prazo") || p.includes("frete")) {
+            return "Entregamos via motoboy na sua região! O prazo médio é de 30 a 50 minutos.";
+        }
+        if (p.includes("seguro") || p.includes("cartao") || p.includes("cartão")) {
+            return "Sim! Nosso ambiente é totalmente seguro e protegido.";
+        }
+        return `Estou aqui para ajudar com o pagamento de ${prod}. Dúvidas adicionais podem ser tiradas no nosso WhatsApp!`;
+    }
+</script>
+    </body>
+</html>

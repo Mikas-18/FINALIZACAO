@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Padaria's PB</title>
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+                font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            }
+            :root {
+                --cor-destaque: #99775C;
+                --cor-fundo: #f8f9fa;
+                --texto-escuro: #2d3436;
+                --verde-sucesso: #50aa76;
+                --azul-pix: #32bcad;
+            }
+            body {
+                background-color: var(--cor-fundo);
+                color: var(--texto-escuro);
+                line-height: 1.6;
+                overflow-x: hidden;
+            }
+            .barra-aviso {
+                background-color: var(--cor-destaque);
+                color: white;
+                text-align: center;
+                padding: 8px;
+                font-size: 0.9rem;
+                font-weight: bold;
+            }
+            nav {
+                background: white;
+                padding: 15px 5%;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+                position: sticky;
+                top: 0;
+                z-index: 99;
+            }
+            .logo {
+                font-size: 1.5rem;
+                font-weight: bold;
+                color: var(--cor-destaque);
+                text-decoration: none;
+            }
+            .icone-carrinho {
+                font-size: 1.4rem;
+                cursor: pointer;
+                position: relative;
+                background: none;
+                border: none;
+            }
+            .contador-carrinho {
+                background: var(--cor-destaque);
+                color: white;
+                border-radius: 50%;
+                padding: 2px 7px;
+                font-size: 0.75rem;
+                position: absolute;
+                top: -8px;
+                right: -10px;
+                font-weight: bold;
+            }
+
+            /* HERO */
+            .hero {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                padding: 80px 20px;
+                background:
+                    linear-gradient(
+                        rgba(255, 255, 255, 0.85),
+                        rgba(255, 255, 255, 0.85)
+                    ),
+                    url("imagens/briochão.jpg") no-repeat center center/cover;
+            }
+            .hero h1 {
+                font-size: 3rem;
+                margin-bottom: 20px;
+            }
+            .hero p {
+                font-size: 1.3rem;
+                max-width: 700px;
+                color: #555;
+                margin-bottom: 30px;
+            }
+            .btn-IrParaLoja {
+                display: inline-block;
+                background-color: var(--cor-destaque);
+                color: white;
+                padding: 15px 35px;
+                text-decoration: none;
+                font-weight: bold;
+                border-radius: 30px;
+                font-size: 1.1rem;
+                box-shadow: 0 4px 15px rgba(153, 119, 92, 0.81);
+                transition: transform 0.2s;
+            }
+            .btn-IrParaLoja:hover {
+                transform: scale(1.05);
+            }
+
+            /* DETALHES */
+            .sobre-produto {
+                max-width: 1100px;
+                margin: 60px auto;
+                padding: 0 20px;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 40px;
+                align-items: center;
+            }
+            .sobre-img img {
+                width: 100%;
+                border-radius: 12px;
+                box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+            }
+            .sobre-texto h2 {
+                font-size: 2.2rem;
+                margin-bottom: 20px;
+                color: var(--cor-destaque);
+            }
+            .sobre-texto p {
+                font-size: 1.1rem;
+                color: #444;
+                margin-bottom: 15px;
+            }
+            .caracteristicas-lista {
+                margin-top: 25px;
+                list-style: none;
+            }
+            .caracteristicas-lista li {
+                margin-bottom: 10px;
+                font-size: 1.05rem;
+                font-weight: 500;
+            }
+
+            /* AREA DA LOJA */
+            .secao-compra {
+                background: white;
+                padding: 60px 0;
+                border-top: 1px solid #eee;
+                border-bottom: 1px solid #eee;
+            }
+            .container-loja {
+                max-width: 1200px;
+                margin: 0 auto 50px auto;
+                padding: 0 20px;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 50px;
+            }
+            .container-loja:last-child {
+                margin-bottom: 0;
+            }
+            .foto-principal img {
+                width: 100%;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            }
+            .info-compra {
+                padding: 20px 0;
+            }
+            .categoria {
+                font-size: 0.85rem;
+                text-transform: uppercase;
+                color: #777;
+                letter-spacing: 1px;
+                margin-bottom: 5px;
+            }
+            .titulo-produto {
+                font-size: 2.2rem;
+                margin-bottom: 15px;
+                line-height: 1.2;
+            }
+            .preco-box {
+                margin: 20px 0;
+                border-bottom: 1px solid #eee;
+                padding-bottom: 20px;
+            }
+            .preco-antigo {
+                text-decoration: line-through;
+                color: #999;
+                font-size: 1.1rem;
+            }
+            .preco-atual {
+                font-size: 2rem;
+                font-weight: bold;
+            }
+            .preco-pix {
+                font-size: 1rem;
+                color: var(--verde-sucesso);
+                font-weight: 500;
+                margin-top: 4px;
+            }
+            .opcoes-selecao {
+                margin: 25px 0;
+            }
+            .label-opcao {
+                font-weight: bold;
+                margin-bottom: 8px;
+                display: block;
+            }
+            .seletor-quantidade {
+                display: flex;
+                align-items: center;
+                border: 1px solid #ccc;
+                width: 120px;
+                border-radius: 4px;
+                overflow: hidden;
+                margin-bottom: 25px;
+            }
+            .seletor-quantidade button {
+                background: #eee;
+                border: none;
+                width: 40px;
+                height: 40px;
+                font-size: 1.2rem;
+                cursor: pointer;
+            }
+            .seletor-quantidade input {
+                width: 40px;
+                height: 40px;
+                text-align: center;
+                border: none;
+                font-size: 1rem;
+            }
+            .btn-comprar {
+                display: block;
+                width: 100%;
+                background-color: var(--verde-sucesso);
+                color: white;
+                text-align: center;
+                padding: 18px;
+                font-size: 1.2rem;
+                font-weight: bold;
+                border-radius: 6px;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                border: none;
+                cursor: pointer;
+                transition: background 0.2s;
+                margin-bottom: 20px;
+            }
+            .btn-comprar:hover {
+                background-color: #219653;
+            }
+            .selos-pagamento {
+                text-align: center;
+                border-top: 1px dashed #ddd;
+                padding-top: 15px;
+            }
+            .selos-pagamento p {
+                font-size: 0.8rem;
+                color: #666;
+                margin-bottom: 8px;
+            }
+            .bandeiras-icones {
+                font-size: 1.5rem;
+                display: flex;
+                justify-content: center;
+                gap: 12px;
+            }
+
+            /* CARRINHO LATERAL */
+            .carrinho-lateral {
+                position: fixed;
+                top: 0;
+                right: -400px;
+                width: 100%;
+                max-width: 400px;
+                height: 100%;
+                background: white;
+                box-shadow: -5px 0 15px rgba(0, 0, 0, 0.15);
+                z-index: 100;
+                transition: right 0.3s ease-in-out;
+                display: flex;
+                flex-direction: column;
+            }
+            .carrinho-lateral.aberto {
+                right: 0;
+            }
+            .carrinho-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 99;
+                display: none;
+            }
+            .carrinho-overlay.aberto {
+                display: block;
+            }
+            .carrinho-header {
+                padding: 20px;
+                border-bottom: 1px solid #eee;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            .btn-fechar-carrinho {
+                background: none;
+                border: none;
+                font-size: 1.5rem;
+                cursor: pointer;
+            }
+            .carrinho-corpo {
+                padding: 20px;
+                flex: 1;
+                overflow-y: auto;
+            }
+            .carrinho-item {
+                display: flex;
+                gap: 15px;
+                align-items: center;
+                padding-bottom: 15px;
+                margin-bottom: 15px;
+                border-bottom: 1px solid #eee;
+            }
+            .carrinho-item img {
+                width: 70px;
+                height: 70px;
+                object-fit: cover;
+                border-radius: 6px;
+            }
+            .carrinho-item-detalhes {
+                flex: 1;
+            }
+            .carrinho-item-detalhes h4 {
+                font-size: 1rem;
+                margin-bottom: 5px;
+            }
+            .carrinho-item-detalhes p {
+                color: #2d3436;
+                font-size: 0.95rem;
+                font-weight: bold;
+            }
+            .carrinho-qtd-controle {
+                display: flex;
+                align-items: center;
+                border: 1px solid #ddd;
+                width: 90px;
+                height: 30px;
+                border-radius: 4px;
+                margin-top: 8px;
+                overflow: hidden;
+            }
+            .carrinho-qtd-controle button {
+                background: #f1f1f1;
+                border: none;
+                width: 30px;
+                height: 100%;
+                cursor: pointer;
+                font-size: 1rem;
+                font-weight: bold;
+            }
+            .carrinho-qtd-controle span {
+                flex: 1;
+                text-align: center;
+                font-size: 0.9rem;
+            }
+            .carrinho-item-remover {
+                background: none;
+                border: none;
+                color: #e74c3c;
+                cursor: pointer;
+                font-size: 0.8rem;
+                margin-top: 8px;
+                text-decoration: underline;
+                display: block;
+            }
+            .carrinho-pagamento-opcoes {
+                margin-top: 15px;
+                border-top: 1px solid #eee;
+                padding-top: 15px;
+            }
+            .metodo-pagamento {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                background: #fff;
+                border: 2px solid #ddd;
+                padding: 12px;
+                border-radius: 6px;
+                margin-bottom: 10px;
+                cursor: pointer;
+                font-weight: 500;
+                font-size: 0.95rem;
+            }
+            .metodo-pagamento input {
+                scale: 1.2;
+                cursor: pointer;
+            }
+            .metodo-pagamento.selecionado-pix {
+                border-color: var(--azul-pix);
+                background: #f0fbfb;
+            }
+            .metodo-pagamento.selecionado-cartao {
+                border-color: var(--cor-destaque);
+                background: #fffcf9;
+            }
+            .carrinho-rodape {
+                padding: 20px;
+                border-top: 1px solid #eee;
+                background: #fafafa;
+            }
+            .total-box {
+                display: flex;
+                justify-content: space-between;
+                font-size: 1.2rem;
+                font-weight: bold;
+                margin-bottom: 5px;
+            }
+            .desconto-pix-box {
+                display: none;
+                justify-content: space-between;
+                color: var(--verde-sucesso);
+                font-size: 0.95rem;
+                font-weight: 500;
+                margin-bottom: 15px;
+            }
+
+            .btn-ir-pagamento {
+                display: block;
+                width: 100%;
+                background: var(--cor-destaque);
+                color: white;
+                text-align: center;
+                padding: 15px;
+                border-radius: 6px;
+                font-weight: bold;
+                border: none;
+                cursor: pointer;
+                font-size: 1.1rem;
+                text-transform: uppercase;
+                text-decoration: none;
+            }
+
+            footer {
+                background: #222;
+                color: white;
+                text-align: center;
+                padding: 30px 20px;
+                font-size: 0.9rem;
+                margin-top: 60px;
+            }
+            @media (max-width: 768px) {
+                .sobre-produto,
+                .container-loja {
+                    grid-template-columns: 1fr;
+                    gap: 30px;
+                }
+                .hero h1 {
+                    font-size: 2.2rem;
+                }
+
+
+
+
+}
+
+#perfil{
+width:  70px;
+height: 70px;
+border-radius: 50%;
+border: 2px solid #4B2A18;
+}
+
+.btn-whatsapp {
+    position: fixed;
+    width: 60px;
+    height: 60px;
+    bottom: 25px;
+    right: 25px;
+    background-color: #25d366;
+    color: #fff;
+    border-radius: 50px;
+    text-align: center;
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-whatsapp img {
+    width: 35px;
+    height: 35px;
+}
+
+
+
+        </style>
+    </head>
+    <body>
+        <div class="barra-aviso">
+            🚚 SÓ ENTREGAMOS EM DOIS VIZINHOS!
+        </div>
+
+        <nav>
+   <img src="imagens/logo.png" id="perfil">
+
+
+            <a href="#" class="logo">Padaria's PB</a>
+            <button class="icone-carrinho" onclick="alternarCarrinho(true)">
+                🛒 <span class="contador-carrinho" id="cont-nav">0</span>
+            </button>
+        </nav>
+
+        <header class="hero">
+            <h1>O Brioche Que Você Merece.</h1>
+            <p>Massa artesanal super leve, bem amanteigados e fofinhos.</p>
+            <a href="#comprar" class="btn-IrParaLoja">Ver Preço e Comprar</a>
+        </header>
+
+        <section class="sobre-produto">
+            <div class="sobre-img">
+                <img src="imagens/brioche.jpg" />
+            </div>
+            <div class="sobre-texto">
+                <h2>Por que você DEVE levar o seu agora?</h2>
+                <p>
+                    <strong> Ápice da maciez</strong>: Uma textura de nuvem que
+                    você não encontra em nenhum supermercado.<br />
+
+                    <br />
+                    <strong>100% Artesanal</strong>: Sem conservantes químicos.
+                    É comida de verdade, feita com amor.<br />
+
+                    <br /><strong>Versatilidade pura</strong>: Perfeito puro com
+                    um café quentinho e irresistível na chapa com manteiga.<br />
+                </p>
+
+                <ul class="caracteristicas-lista">
+                    <li>✨ Assado e embalado no mesmo dia da entrega.</li>
+                    <li>🌱 Zero em conservantes.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="secao-compra" id="comprar">
+            <!-- PRODUTO 1 -->
+            <div class="container-loja">
+                <div class="foto-principal">
+                    <img src="imagens/pao.jpg" alt="Pão Brioche" />
+                </div>
+                <div class="info-compra">
+                    <span class="categoria">Pães Artesanais</span>
+                    <h2 class="titulo-produto" id="prod-nome-1">
+                        Pão Brioche Artesanal
+                    </h2>
+                    <div class="preco-box">
+                        <span class="preco-antigo">R$ 29,99</span><br />
+                        <span class="preco-atual"
+                            >R$ <span id="prod-preco-1">19.99</span></span
+                        >
+                        <p class="preco-pix"> 5% de desconto no Pix</p>
+                    </div>
+                    <div class="opcoes-selecao">
+                        <label class="label-opcao">Quantidade:</label>
+                        <div class="seletor-quantidade">
+                            <button
+                                type="button"
+                                onclick="alterarQtdPagina('qtd-input-1', -1)"
+                            >
+                                -
+                            </button>
+                            <input
+                                type="text"
+                                id="qtd-input-1"
+                                value="1"
+                                readonly
+                            />
+                            <button type="button" onclick="alterarQtdPagina('qtd-input-1', 1)">
+                                +
+                            </button>
+                        </div>
+                    </div>
+                    <button class="btn-comprar" onclick="adicionarAoCarrinho(1, 'Pão Brioche Artesanal', 19.99, 'imagens/pao.jpg', 'qtd-input-1')">
+                        Adicionar ao Carrinho
+                    </button>
+                    <div class="selos-pagamento">
+                        <p>Formas de pagamento:</p>
+                        <div class="bandeiras-icones">📱 💳</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PRODUTO 2 (NOVO SLOT) -->
+            <div class="container-loja">
+                <div class="foto-principal">
+                    <img src="imagens/hamburguer.webp" alt="Novo Produto 2" />
+                </div>
+                <div class="info-compra">
+                    <span class="categoria">Pães Artesanais</span>
+                    <h2 class="titulo-produto" id="">
+                        Pão Brioche de Hamburguer (Meia Duzia)
+                    </h2>
+                    <div class="preco-box">
+                        <span class="preco-antigo">R$ 19.99</span><br />
+                        <span class="preco-atual"
+                            >R$ <span id="prod-preco-2">15.99</span></span
+                        >
+                        <p class="preco-pix"> 5% de desconto no Pix</p>
+                    </div>
+                    <div class="opcoes-selecao">
+                        <label class="label-opcao">Quantidade:</label>
+                        <div class="seletor-quantidade">
+                            <button
+                                type="button"
+                                onclick="alterarQtdPagina('qtd-input-2', -1)"
+                            >
+                                -
+                            </button>
+                            <input
+                                type="text"
+                                id="qtd-input-2"
+                                value="1"
+                                readonly
+                            />
+                            <button type="button" onclick="alterarQtdPagina('qtd-input-2', 1)">
+                                +
+                            </button>
+                        </div>
+                    </div>
+                    <button class="btn-comprar" onclick="adicionarAoCarrinho(2, 'Meia Duzia de Pão de Hamburguer', 15.99, 'imagens/hamburguer.webp', 'qtd-input-2')">
+                        Adicionar ao Carrinho
+                    </button>
+                    <div class="selos-pagamento">
+                        <p>Formas de pagamento:</p>
+                        <div class="bandeiras-icones">📱 💳</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PRODUTO 3 (NOVO SLOT) -->
+            <div class="container-loja">
+                <div class="foto-principal">
+                    <img src="imagens/paodequeijo.webp" alt="Novo Produto 3" />
+                </div>
+                <div class="info-compra">
+                    <span class="categoria">Pães Artesanais</span>
+                    <h2 class="titulo-produto" id="prod-nome-3">
+                       Pão de Queijo
+                    </h2>
+                    <div class="preco-box">
+                        <span class="preco-antigo">R$ 2.99</span><br />
+                        <span class="preco-atual"
+                            >R$ <span id="prod-preco-3">1.99</span></span
+                        >
+                        <p class="preco-pix"> 5% de desconto no Pix</p>
+                    </div>
+                    <div class="opcoes-selecao">
+                        <label class="label-opcao">Quantidade:</label>
+                        <div class="seletor-quantidade">
+                            <button
+                                type="button"
+                                onclick="alterarQtdPagina('qtd-input-3', -1)"
+                            >
+                                -
+                            </button>
+                            <input
+                                type="text"
+                                id="qtd-input-3"
+                                value="1"
+                                readonly
+                            />
+                            <button type="button" onclick="alterarQtdPagina('qtd-input-3', 1)">
+                                +
+                            </button>
+                        </div>
+                    </div>
+                    <button class="btn-comprar" onclick="adicionarAoCarrinho(3, 'Pão de Queijo', 1.99, 'imagens/paodequeijo.webp', 'qtd-input-3')">
+                        Adicionar ao Carrinho
+                    </button>
+                    <div class="selos-pagamento">
+                        <p>Formas de pagamento:</p>
+                        <div class="bandeiras-icones">📱 💳</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div
+            class="carrinho-overlay"
+            id="carrinhoOverlay"
+            onclick="alternarCarrinho(false)"
+        ></div>
+        <div class="carrinho-lateral" id="carrinhoLateral">
+            <div class="carrinho-header">
+                <h3>Seu Carrinho</h3>
+                <button
+                    class="btn-fechar-carrinho"
+                    onclick="alternarCarrinho(false)"
+                >
+                    &times;
+                </button>
+            </div>
+            <div class="carrinho-corpo">
+                <div id="carrinhoItens">
+                    <p
+                        style="text-align: center; color: #999"
+                        id="carrinhoVazio"
+                    >
+                        Seu carrinho está vazio.
+                    </p>
+                </div>
+                <div
+                    class="carrinho-pagamento-opcoes"
+                    id="blocoPagamento"
+                    style="display: none"
+                >
+                    <label class="label-opcao" style="font-size: 0.9rem"
+                        >Forma de pagamento:</label
+                    >
+                    <label class="metodo-pagamento" id="label-pix">
+                        <input
+                            type="radio"
+                            name="metodo"
+                            value="pix"
+                            checked
+                            onclick="atualizarMetodoPagamento()"
+                        />
+                        <span>📱 Pix (5% desc.)</span>
+                    </label>
+                    <label class="metodo-pagamento" id="label-cartao">
+                        <input
+                            type="radio"
+                            name="metodo"
+                            value="cartao"
+                            onclick="atualizarMetodoPagamento()"
+                        />
+                        <span>💳 Cartão de Crédito</span>
+                    </label>
+                </div>
+            </div>
+            <div class="carrinho-rodape">
+                <div class="total-box">
+                    <span>Subtotal:</span
+                    ><span>R$ <span id="carrinhoTotal">0.00</span></span>
+                </div>
+                <div class="desconto-pix-box" id="boxDescontoPix">
+                    <span>Desconto Pix:</span
+                    ><span>- R$ <span id="valorDescontoPix">0.00</span></span>
+                </div>
+                <button class="btn-ir-pagamento" onclick="irParaCheckout()">
+                    Ir Para o Pagamento
+                </button>
+            </div>
+        </div>
+
+        <footer><p>&copy; 2026 Padaria's PB</p></footer>
+
+
+        <a href="https://api.whatsapp.com/send?phone=${5546920009308}&text=Olá,Tenho dúvida."
+           class="btn-whatsapp"
+           target="_blank"
+           rel="noopener noreferrer">
+           <img src="imagens/what.png" alt="WhatsApp">
+        </a>
+
+        <script>
+    let carrinho = [];
+
+    function alterarQtdPagina(inputId, valor) {
+        let input = document.getElementById(inputId);
+        let atual = parseInt(input.value);
+        let novo = atual + valor;
+        if (novo >= 1) input.value = novo;
+    }
+
+    function alternarCarrinho(abrir) {
+        const carrinhoEl = document.getElementById("carrinhoLateral");
+        const overlay = document.getElementById("carrinhoOverlay");
+        carrinhoEl.classList.toggle("aberto", abrir);
+        overlay.classList.toggle("aberto", abrir);
+    }
+
+    function adicionarAoCarrinho(id, nome, preco, imagem, inputId) {
+        let qtdSelecionada = parseInt(document.getElementById(inputId).value);
+        let itemExistente = carrinho.find(item => item.id === id);
+
+        if (itemExistente) {
+            itemExistente.quantidade += qtdSelecionada;
+        } else {
+            carrinho.push({
+                id: id,
+                nome: nome,
+                preco: preco,
+                imagem: imagem,
+                quantidade: qtdSelecionada
+            });
+        }
+
+        atualizarInterfaceCarrinho();
+        alternarCarrinho(true);
+    }
+
+    function alterarQtdCarrinho(id, valor) {
+        let item = carrinho.find(item => item.id === id);
+        if (item) {
+            item.quantidade += valor;
+            if (item.quantidade <= 0) {
+                removerTudoDoCarrinho(id);
+                return;
+            }
+        }
+        atualizarInterfaceCarrinho();
+    }
+
+    function removerTudoDoCarrinho(id) {
+        carrinho = carrinho.filter(item => item.id !== id);
+        atualizarInterfaceCarrinho();
+    }
+
+    function calcularSubtotal() {
+        return carrinho.reduce((total, item) => total + (item.preco * item.quantidade), 0);
+    }
+
+    function atualizarMetodoPagamento() {
+        const radioSelecionado = document.querySelector('input[name="metodo"]:checked');
+        if (!radioSelecionado) return;
+
+        const metodo = radioSelecionado.value;
+        const labelPix = document.getElementById("label-pix");
+        const labelCartao = document.getElementById("label-cartao");
+        const boxDesconto = document.getElementById("boxDescontoPix");
+        const txtTotal = document.getElementById("carrinhoTotal");
+        const txtDesconto = document.getElementById("valorDescontoPix");
+
+        let subtotal = calcularSubtotal();
+        labelPix.classList.remove("selecionado-pix");
+        labelCartao.classList.remove("selecionado-cartao");
+
+        if (metodo === "pix") {
+            labelPix.classList.add("selecionado-pix");
+            boxDesconto.style.display = "flex";
+            let desconto = subtotal * 0.05;
+            txtDesconto.innerText = desconto.toFixed(2);
+            txtTotal.innerText = (subtotal - desconto).toFixed(2);
+        } else {
+            labelCartao.classList.add("selecionado-cartao");
+            boxDesconto.style.display = "none";
+            txtTotal.innerText = subtotal.toFixed(2);
+        }
+    }
+
+    function atualizarInterfaceCarrinho() {
+        const containerItens = document.getElementById("carrinhoItens");
+        const contNav = document.getElementById("cont-nav");
+        const blocoPagamento = document.getElementById("blocoPagamento");
+
+        let totalItens = carrinho.reduce((acc, item) => acc + item.quantidade, 0);
+
+        if (totalItens > 0) {
+            contNav.innerText = totalItens;
+            blocoPagamento.style.display = "block";
+
+            let htmlItens = "";
+            carrinho.forEach(item => {
+                htmlItens += `
+                <div class="carrinho-item">
+                    <img src="${item.imagem}" alt="${item.nome}" />
+                    <div class="carrinho-item-detalhes">
+                        <h4>${item.nome}</h4>
+                        <p>R$ ${(item.preco * item.quantidade).toFixed(2)}</p>
+                        <div class="carrinho-qtd-controle">
+                            <button type="button" onclick="alterarQtdCarrinho(${item.id}, -1)">-</button>
+                            <span>${item.quantidade}</span>
+                            <button type="button" onclick="alterarQtdCarrinho(${item.id}, 1)">+</button>
+                        </div>
+                        <button class="carrinho-item-remover" onclick="removerTudoDoCarrinho(${item.id})">Remover tudo</button>
+                    </div>
+                </div>`;
+            });
+
+            containerItens.innerHTML = htmlItens;
+            atualizarMetodoPagamento();
+        } else {
+            containerItens.innerHTML =
+                '<p style="text-align: center; color: #999;" id="carrinhoVazio">Seu carrinho está vazio.</p>';
+            contNav.innerText = "0";
+            blocoPagamento.style.display = "none";
+            document.getElementById("boxDescontoPix").style.display = "none";
+            document.getElementById("carrinhoTotal").innerText = "0.00";
+        }
+    }
+
+    // SALVA OS DADOS DO PEDIDO ANTES DE IR PARA A PRÓXIMA PÁGINA
+    function irParaCheckout() {
+        if (carrinho.length === 0) {
+            alert("Seu carrinho está vazio!");
+            return;
+        }
+        const radioMetodo = document.querySelector('input[name="metodo"]:checked');
+        const metodo = radioMetodo ? radioMetodo.value : 'pix';
+        const totalFinal = document.getElementById("carrinhoTotal").innerText;
+
+        // Monta o nome e a quantidade dos produtos reais
+        let resumoNomes = carrinho.map(item => item.nome).join(", ");
+        let quantidadeTotal = carrinho.reduce((acc, item) => acc + item.quantidade, 0);
+
+        // Guardando no navegador do cliente com os nomes corrigidos
+        localStorage.setItem("carrinhoItens", JSON.stringify(carrinho));
+        localStorage.setItem("nomeProduto", resumoNomes);
+        localStorage.setItem("qtdProduto", quantidadeTotal);
+        localStorage.setItem("metodoPagamento", metodo);
+        localStorage.setItem("totalPagar", totalFinal);
+
+        // Redireciona
+        window.location.href = "pagamentos.html";
+    }
+</script>>
+    </body>
+</html>
